@@ -1,0 +1,40 @@
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="/dashboard">
+    <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+    <span><strong>RP/FYP</strong><small>PORTAL · MUSANZE</small></span>
+  </a>
+  <div class="sidebar-label">WORKSPACE</div>
+  <nav class="side-nav">
+    <a href="/dashboard" class="<%= title === 'Dashboard' ? 'active' : '' %>"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+
+    <% if (currentUser.Role === 'student') { %>
+      <a href="/projects/mine"><i class="bi bi-folder2-open"></i> My Projects</a>
+      <a href="/projects/new"><i class="bi bi-plus-square"></i> Submit Proposal</a>
+      <a href="/projects/published"><i class="bi bi-journal-check"></i> Published Projects</a>
+    <% } %>
+
+    <% if (currentUser.Role === 'coordinator') { %>
+      <div class="sidebar-label mt-4">PROJECT REVIEW</div>
+      <a href="/coordinator/proposals"><i class="bi bi-inbox"></i> Project Proposals</a>
+      <a href="/coordinator/approved"><i class="bi bi-check2-circle"></i> Approved Projects</a>
+    <% } %>
+
+    <% if (currentUser.Role === 'supervisor') { %>
+      <div class="sidebar-label mt-4">SUPERVISION</div>
+      <a href="/dashboard"><i class="bi bi-people"></i> Assigned Projects</a>
+    <% } %>
+
+    <% if (currentUser.Role === 'admin') { %>
+      <div class="sidebar-label mt-4">ADMINISTRATION</div>
+      <a href="/admin/users"><i class="bi bi-people"></i> Users</a>
+      <a href="/directory"><i class="bi bi-journal-text"></i> Project Directory</a>
+    <% } %>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-user">
+      <div class="avatar"><%= (currentUser.FirstName || 'U').charAt(0).toUpperCase() %></div>
+      <div class="user-meta"><strong><%= currentUser.FirstName %> <%= currentUser.LastName %></strong><small><%= currentUser.Role %></small></div>
+    </div>
+    <form action="/auth/logout" method="POST"><button class="logout-link" type="submit"><i class="bi bi-box-arrow-left"></i> Sign out</button></form>
+  </div>
+</aside>

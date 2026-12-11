@@ -1,0 +1,63 @@
+<div class="page-heading">
+  <div>
+    <a href="/coordinator/proposals" class="back-link"><i class="bi bi-arrow-left"></i> Proposals</a>
+    <h1>Similarity review</h1>
+    <p><%= project.ProjectName %> · <%= project.ProjectCode %></p>
+  </div>
+</div>
+
+<div class="panel mb-3">
+  <div class="panel-heading">
+    <div>
+      <h5>Similarity results</h5>
+      <small class="text-muted">Compare the submitted proposal against the closest existing projects.</small>
+    </div>
+    <span class="similarity-legend"><span></span> Exact shared phrase</span>
+  </div>
+  <% if (!results.length) { %>
+    <div class="empty-state"><i class="bi bi-search"></i><p>No project similarities were found for review.</p></div>
+  <% } else { %>
+    <% results.slice(0, 5).forEach((result, index) => { %>
+      <section class="comparison-result">
+        <div class="comparison-result-heading">
+          <div>
+            <span class="comparison-rank">MATCH <%= index + 1 %></span>
+            <h6><%= result.ProjectName %></h6>
+            <small class="text-muted"><%= result.ProjectCode %></small>
+          </div>
+          <div class="comparison-score">
+            <strong><%= result.OverallSimilarity %>%</strong>
+            <small><%= similarityLabel(result.OverallSimilarity) %></small>
+          </div>
+        </div>
+        <div class="comparison-grid comparison-column-headings">
+          <div><span class="comparison-column-label submitted-label">Submitted proposal</span></div>
+          <div><span class="comparison-column-label existing-label">Existing project</span></div>
+        </div>
+        <% result.comparisonFields.forEach(field => { %>
+          <div class="comparison-field">
+            <div class="comparison-field-heading">
+              <strong><%= field.label %></strong>
+              <span class="field-score"><%= field.key === 'ProjectName' ? result.NameSimilarity : field.key === 'ProjectProblems' ? result.ProblemSimilarity : field.key === 'ProjectSolutions' ? result.SolutionSimilarity : result.AbstractSimilarity %>% similar</span>
+            </div>
+            <div class="comparison-grid">
+              <div class="comparison-text submitted-text"><%- field.submittedHtml %></div>
+              <div class="comparison-text existing-text"><%- field.existingHtml %></div>
+            </div>
+          </div>
+        <% }) %>
+      </section>
+    <% }) %>
+  <% } %>
+  <div class="alert alert-warning mt-3 mb-0"><strong>Important:</strong> Highlighted text shows exact shared phrases of at least three consecutive words. Similarity can result from common terminology, templates or standard academic language. It is an indicator for human review, not proof of plagiarism.</div>
+</div>
+
+<div class="panel">
+  <h5>Coordinator decision</h5>
+  <form action="/coordinator/proposals/<%= project.ProjectCode %>/decision" method="POST">
+    <div class="mb-3"><label class="form-label">Decision</label><select class="form-select" name="decision" required><option value="Approved">Approve proposal</option><option value="Changes Requested">Request modifications</option><option value="Rejected">Reject proposal</option></select></div>
+    <div class="mb-3"><label class="form-label">Comments / reasons</label><textarea class="form-control" name="comment" rows="3" placeholder="Explain your decision to the student..."></textarea></div>
+    <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="publish" id="publish"><label class="form-check-label" for="publish">Publish this project in the student project catalogue after approval</label></div>
+    <button class="btn btn-primary">Save decision</button>
+  </form>
+</div>

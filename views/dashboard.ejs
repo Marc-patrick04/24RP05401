@@ -1,0 +1,28 @@
+<div class="page-heading"><div><h1>Dashboard</h1><p>Welcome to your RP/FYP workspace.</p></div></div>
+<% if (currentUser.Role === 'student') { %>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="stat-card"><span>My projects</span><strong><%= stats.total || 0 %></strong><i class="bi bi-folder2"></i></div></div>
+    <div class="col-md-4"><div class="stat-card"><span>Pending proposals</span><strong><%= stats.pending || 0 %></strong><i class="bi bi-hourglass-split"></i></div></div>
+    <div class="col-md-4"><div class="stat-card"><span>Approved / active</span><strong><%= stats.approved || 0 %></strong><i class="bi bi-check-circle"></i></div></div>
+  </div>
+  <div class="panel"><div class="panel-heading"><h5>Recent projects</h5><a href="/projects/mine">View all</a></div>
+    <% if (!projects.length) { %><div class="empty-state"><i class="bi bi-folder-plus"></i><h5>No projects submitted yet</h5><p>Start by submitting your final-year project proposal.</p><a class="btn btn-primary" href="/projects/new">Submit proposal</a></div><% } else { %>
+      <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Project</th><th>Status</th><th>Submitted</th><th></th></tr></thead><tbody>
+      <% projects.forEach(p => { %><tr><td><strong><%= p.ProjectName %></strong><small class="d-block text-muted"><%= p.ProjectCode %></small></td><td><span class="status status-<%= p.ProjectStatus.toLowerCase().replaceAll(' ', '-') %>"><%= p.ProjectStatus %></span></td><td><%= new Date(p.SubmittedAt).toLocaleDateString() %></td><td><a class="btn btn-sm btn-outline-primary" href="/projects/<%= p.ProjectCode %>">Open</a></td></tr><% }) %>
+      </tbody></table></div><% } %>
+  </div>
+<% } else if (currentUser.Role === 'supervisor') { %>
+  <div class="row g-3 mb-4"><div class="col-md-4"><div class="stat-card"><span>Assigned projects</span><strong><%= stats.assigned || 0 %></strong><i class="bi bi-people"></i></div></div></div>
+  <div class="panel"><div class="panel-heading"><h5>Assigned projects</h5></div><%- include('projects/_table', { projects }) %></div>
+<% } else if (currentUser.Role === 'coordinator') { %>
+  <div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="stat-card"><span>Pending proposals</span><strong><%= stats.proposals || 0 %></strong><i class="bi bi-inbox"></i></div></div>
+    <div class="col-md-3"><div class="stat-card"><span>Approved projects</span><strong><%= stats.approved || 0 %></strong><i class="bi bi-check-circle"></i></div></div>
+    <div class="col-md-3"><div class="stat-card"><span>Students</span><strong><%= stats.students || 0 %></strong><i class="bi bi-people"></i></div></div>
+    <div class="col-md-3"><div class="stat-card"><span>Supervisors</span><strong><%= stats.supervisors || 0 %></strong><i class="bi bi-person-workspace"></i></div></div>
+  </div>
+  <div class="panel"><div class="panel-heading"><h5>Latest proposals awaiting review</h5><a href="/coordinator/proposals">View all</a></div><%- include('coordinator/_proposal-table', { projects }) %></div>
+<% } else { %>
+  <div class="row g-3 mb-4"><div class="col-md-4"><div class="stat-card"><span>Total user accounts</span><strong><%= stats.users || 0 %></strong><i class="bi bi-people"></i></div></div></div>
+  <div class="panel"><div class="panel-heading"><h5>Administration</h5></div><p class="text-muted mb-3">Use this workspace to manage user accounts or browse the published project directory.</p><a class="btn btn-primary" href="/admin/users">Manage users</a><a class="btn btn-light ms-2" href="/directory">Project directory</a></div>
+<% } %>
